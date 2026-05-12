@@ -93,8 +93,6 @@ body {
   margin-bottom: 1rem;
 }
 
-
-
 .grid {
   display: grid;
   gap: 1rem;
@@ -224,10 +222,6 @@ textarea:focus {
   margin-top: 0;
 }
 
-.role-switch {
-  margin-top: 1rem;
-}
-
 .summary {
   justify-content: space-between;
   margin-top: 1rem;
@@ -334,6 +328,87 @@ td {
   width: min(1180px, calc(100% - 2rem));
   margin: 0 auto 2rem;
   text-align: center;
+}
+
+/* ============================================================
+   ESTILOS NOVOS — Melhorias de segurança
+   ============================================================ */
+
+/* [NOVO] Aviso de segurança na tela de login (sessão expirada, erro de login) */
+.security-notice {
+  background: #fff1f3;
+  border: 1px solid #f5c2c7;
+  border-radius: 12px;
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* [NOVO] Aviso geral de limitações do protótipo */
+.security-warning {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--warning-bg);
+  border: 1px solid #f0c040;
+  font-size: 0.88rem;
+  color: #7a5c00;
+  line-height: 1.5;
+}
+
+/* [NOVO] Aviso informativo (azul) nas seções da tabela e busca */
+.notice-info {
+  background: rgba(11, 81, 187, 0.06);
+  border-color: rgba(11, 81, 187, 0.2);
+  color: #073f94;
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+
+/* [NOVO] Aviso de atenção (amarelo) para limitações técnicas */
+.notice-warning {
+  background: var(--warning-bg);
+  border-color: #f0c040;
+  color: #7a5c00;
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+
+/* [NOVO] Campo marcado como restrito na tabela */
+.restricted-field {
+  font-style: italic;
+  font-size: 0.82rem;
+}
+
+/* [NOVO] Hint abaixo dos campos de formulário */
+.field-hint {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+
+/* [NOVO] Marcador de campo obrigatório */
+.required-mark {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* [NOVO] Informação de sessão no card do usuário */
+.session-info {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+/* [NOVO] Texto pequeno de aviso/nota */
+.notice-small {
+  font-size: 0.82rem;
+  margin: 0.25rem 0 0.5rem;
 }
 
 @media (max-width: 850px) {

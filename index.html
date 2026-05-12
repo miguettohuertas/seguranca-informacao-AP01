@@ -3,7 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Ocorrências Acadêmicas — versão inicial</title>
+
+  <!-- [CORREÇÃO 1] Content Security Policy (CSP)
+       Impede a execução de scripts inline não autorizados e carregamento
+       de recursos externos não listados. Reduz a superfície de ataque XSS.
+       Conceito: integridade, controle de execução de scripts. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none';" />
+
+  <!-- [CORREÇÃO 2] X-Content-Type-Options
+       Impede que o navegador interprete arquivos com tipo MIME incorreto.
+       Conceito: integridade, proteção contra ataques de sniffing. -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+
+  <!-- [CORREÇÃO 3] Referrer-Policy
+       Limita o envio de informações de origem em requisições externas.
+       Conceito: privacidade, minimização de dados em trânsito. -->
+  <meta name="referrer" content="no-referrer" />
+
+  <title>Sistema de Ocorrências Acadêmicas</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,7 +29,7 @@
     <div>
       <p class="eyebrow">Segurança da Informação</p>
       <h1>Sistema de Ocorrências Acadêmicas</h1>
-      <p class="subtitle">Protótipo didático em HTML, CSS e JavaScript</p>
+      <p class="subtitle">Protótipo didático — versão com melhorias de segurança</p>
     </div>
 
     <div class="topbar-actions">
@@ -21,7 +39,8 @@
   </header>
 
   <main class="layout">
-        <section id="loginView" class="card login-card">
+
+    <section id="loginView" class="card login-card">
       <div>
         <p class="eyebrow">Acesso</p>
         <h2>Entrar no sistema</h2>
@@ -30,15 +49,29 @@
         </p>
       </div>
 
-      <form id="loginForm" class="form-grid">
+      <!-- [CORREÇÃO 4] Aviso de segurança — exibido ao expirar sessão ou erro de login -->
+      <div id="securityNotice" class="security-notice hidden" role="alert"></div>
+
+      <form id="loginForm" class="form-grid" autocomplete="off" novalidate>
+
         <label>
           E-mail
-          <input id="email" type="email" value="professor@faculdade.local" autocomplete="email" />
+          <!-- [CORREÇÃO 5] Atributo value removido do campo de e-mail.
+               O original pré-preenchia o campo com "professor@faculdade.local",
+               expondo a credencial diretamente na interface sem necessidade.
+               Conceito: confidencialidade, exposição indevida no front-end. -->
+          <input id="email" type="email" autocomplete="email"
+                 placeholder="seu@email.com" required />
         </label>
 
         <label>
           Senha
-          <input id="password" type="password" value="123456" autocomplete="current-password" />
+          <!-- [CORREÇÃO 5 — continuação] Atributo value="123456" removido.
+               A senha estava pré-preenchida na tela de login, visível a qualquer
+               pessoa que abrisse a aplicação sem nem inspecionar o código.
+               Conceito: confidencialidade, princípio do menor privilégio. -->
+          <input id="password" type="password" autocomplete="current-password"
+                 placeholder="••••••••" required />
         </label>
 
         <button class="btn primary" type="submit">Entrar</button>
@@ -46,73 +79,113 @@
 
       <div class="demo-users">
         <h3>Usuários de demonstração</h3>
+        <p class="muted-text notice-small">
+          ⚠️ Este sistema é fictício. Não insira dados reais.
+        </p>
         <ul>
           <li><strong>aluno@faculdade.local</strong> / 123456</li>
           <li><strong>professor@faculdade.local</strong> / 123456</li>
           <li><strong>admin@faculdade.local</strong> / admin</li>
         </ul>
       </div>
+
+      <!-- [CORREÇÃO 6] Aviso sobre limitações de segurança do protótipo.
+           O professor destacou que o sistema deve comunicar suas limitações ao usuário.
+           Conceito: transparência, responsabilidade no tratamento de dados (LGPD). -->
+      <div class="security-warning">
+        <strong>⚠️ Aviso de segurança</strong><br />
+        Este é um protótipo exclusivamente didático. Toda a lógica de autenticação
+        roda no navegador e pode ser inspecionada. Não utilize dados reais.
+        Em um sistema real, a autenticação ocorreria em um servidor seguro.
+      </div>
     </section>
 
     <section id="appView" class="hidden">
       <section class="grid two">
+
         <article class="card">
           <p class="eyebrow">Usuário atual</p>
           <h2 id="currentUserName">—</h2>
           <p id="currentUserDetails" class="muted-text">—</p>
 
-          <div class="role-switch">
-            <label>
-              Perfil ativo
-              <select id="roleSelect">
-                <option value="ALUNO">Aluno</option>
-                <option value="PROFESSOR">Professor</option>
-                <option value="ADMIN">Administrador</option>
-              </select>
-            </label>
+          <!-- [CORREÇÃO 7] Campo de troca de perfil (roleSelect) removido completamente.
+               O sistema original permitia que qualquer usuário alterasse seu próprio perfil
+               para qualquer nível, inclusive ADMIN, sem qualquer verificação adicional.
+               Isso representava escalada de privilégios direta.
+               Conceito: RBAC, princípio do menor privilégio, controle de acesso. -->
+          <div class="session-info">
+            <p class="muted-text notice-small">
+              🔒 O perfil é definido no login e não pode ser alterado manualmente.
+            </p>
           </div>
         </article>
 
         <article class="card">
           <p class="eyebrow">Ações rápidas</p>
           <h2>Ferramentas do painel</h2>
+          <!-- [CORREÇÃO 8] Botões de exportar, limpar logs e restaurar são controlados
+               via JavaScript (applyRoleVisibility) e exibidos apenas para ADMIN.
+               O HTML mantém os elementos, mas o JS os oculta por perfil.
+               Conceito: RBAC, controle de acesso, princípio do menor privilégio. -->
           <div class="actions">
-            <button id="exportBtn" class="btn secondary" type="button">Exportar todos os dados</button>
-            <button id="clearLogsBtn" class="btn secondary" type="button">Limpar logs</button>
-            <button id="resetBtn" class="btn danger" type="button">Restaurar dados iniciais</button>
+            <button id="exportBtn" class="btn secondary" type="button">
+              Exportar dados (Admin)
+            </button>
+            <button id="clearLogsBtn" class="btn secondary" type="button">
+              Limpar logs (Admin)
+            </button>
+            <button id="resetBtn" class="btn danger" type="button">
+              Restaurar dados (Admin)
+            </button>
           </div>
         </article>
+
       </section>
 
       <section class="grid two">
-        <article class="card">
+
+        <!-- [CORREÇÃO 9] Seção de nova ocorrência ocultada para perfil ALUNO via JS.
+             Alunos não devem ter acesso ao formulário de cadastro.
+             Conceito: RBAC, controle de acesso por perfil. -->
+        <article class="card" id="occurrenceCard">
           <p class="eyebrow">Nova ocorrência</p>
           <h2>Registrar ocorrência acadêmica</h2>
 
-          <form id="occurrenceForm" class="form-grid">
+          <form id="occurrenceForm" class="form-grid" novalidate>
+
             <label>
-              Nome do aluno
-              <input id="studentName" type="text" placeholder="Ex.: João da Silva" />
+              Nome do aluno <span class="required-mark">*</span>
+              <input id="studentName" type="text" placeholder="Ex.: João da Silva"
+                     maxlength="120" required />
             </label>
 
             <label>
-              Matrícula
-              <input id="studentId" type="text" placeholder="Ex.: 202400123" />
+              Matrícula <span class="required-mark">*</span>
+              <input id="studentId" type="text" placeholder="Ex.: 202400123"
+                     maxlength="20" required />
             </label>
 
             <label>
               CPF
-              <input id="studentCpf" type="text" placeholder="Ex.: 000.000.000-00" />
+              <!-- [CORREÇÃO 10] Campo CPF com aviso de dado sensível.
+                   O professor destacou que CPF é dado pessoal protegido pela LGPD
+                   e deve ser tratado com cuidado proporcional ao risco.
+                   Conceito: LGPD, dado pessoal, minimização de dados. -->
+              <input id="studentCpf" type="text" placeholder="Ex.: 000.000.000-00"
+                     maxlength="14" />
+              <span class="field-hint">Dado pessoal sensível (LGPD)</span>
             </label>
 
             <label>
               E-mail pessoal
-              <input id="studentEmail" type="email" placeholder="aluno@email.com" />
+              <input id="studentEmail" type="email" placeholder="aluno@email.com"
+                     maxlength="120" />
             </label>
 
             <label>
               Telefone
-              <input id="studentPhone" type="text" placeholder="(00) 00000-0000" />
+              <input id="studentPhone" type="text" placeholder="(00) 00000-0000"
+                     maxlength="20" />
             </label>
 
             <label>
@@ -137,21 +210,38 @@
             </label>
 
             <label class="span-2">
-              Descrição da ocorrência
-              <textarea id="description" rows="5" placeholder="Descreva o ocorrido..."></textarea>
+              Descrição da ocorrência <span class="required-mark">*</span>
+              <textarea id="description" rows="5"
+                        placeholder="Descreva o ocorrido..."
+                        maxlength="2000"></textarea>
             </label>
 
             <label class="span-2">
               Observação interna
-              <textarea id="internalNote" rows="3" placeholder="Informação visível no painel..."></textarea>
+              <!-- [CORREÇÃO 11] Aviso de visibilidade da observação interna.
+                   O campo existe apenas para PROFESSOR e ADMIN e é ocultado
+                   da visualização do perfil ALUNO na tabela.
+                   Conceito: confidencialidade, controle de acesso por perfil. -->
+              <textarea id="internalNote" rows="3"
+                        placeholder="Visível apenas para Professor e Administrador."
+                        maxlength="1000"></textarea>
+              <span class="field-hint">Visível apenas para Professor e Administrador</span>
             </label>
 
             <label class="check span-2">
-              <input id="privacyAck" type="checkbox" />
-              Confirmo que posso registrar estes dados.
+              <input id="privacyAck" type="checkbox" required />
+              <!-- [CORREÇÃO 12] Checkbox de consentimento com texto mais claro.
+                   O original dizia apenas "Confirmo que posso registrar estes dados."
+                   O novo texto é mais transparente sobre o tratamento dos dados,
+                   alinhado com o princípio de transparência da LGPD.
+                   Conceito: LGPD, consentimento, transparência. -->
+              Confirmo que estou autorizado a registrar estes dados e que as informações
+              inseridas são fictícias (protótipo didático).
             </label>
 
-            <button class="btn primary span-2" type="submit">Salvar ocorrência</button>
+            <button class="btn primary span-2" type="submit">
+              Salvar ocorrência
+            </button>
           </form>
         </article>
 
@@ -161,8 +251,19 @@
 
           <label>
             Termo de busca
-            <input id="search" type="search" placeholder="Nome, matrícula, CPF, e-mail ou texto..." />
+            <input id="search" type="search"
+                   placeholder="Categoria, status, prioridade..." />
           </label>
+
+          <!-- [CORREÇÃO 13] Aviso de busca com restrição por perfil.
+               O texto original dizia "todos os perfis acessam a mesma base",
+               o que era um alerta de problema, não um aviso adequado.
+               Agora a busca é filtrada por perfil no JavaScript.
+               Conceito: confidencialidade, RBAC, princípio do menor privilégio. -->
+          <div class="notice">
+            A busca é filtrada conforme o perfil do usuário autenticado.
+            Perfis com menor privilégio acessam apenas campos permitidos.
+          </div>
 
           <div class="summary">
             <div>
@@ -174,11 +275,8 @@
               <span>críticas</span>
             </div>
           </div>
-
-          <div class="notice">
-            A busca percorre todos os campos cadastrados e todos os perfis acessam a mesma base.
-          </div>
         </article>
+
       </section>
 
       <section class="card">
@@ -188,6 +286,15 @@
             <h2>Ocorrências cadastradas</h2>
           </div>
           <span id="lastUpdate" class="badge">—</span>
+        </div>
+
+        <!-- [CORREÇÃO 14] Aviso de exibição restrita por perfil.
+             Informa ao usuário que dados sensíveis são ocultados conforme o perfil.
+             Conceito: transparência, RBAC, LGPD. -->
+        <div class="notice notice-info">
+          Campos marcados como <strong>[restrito]</strong> não são exibidos para
+          este perfil. CPF, contato e observações internas são visíveis apenas
+          para Professor e Administrador.
         </div>
 
         <div class="table-wrap">
@@ -215,17 +322,31 @@
             <p class="eyebrow">Auditoria</p>
             <h2>Logs do sistema</h2>
           </div>
-          <span class="badge muted">armazenamento local</span>
+          <span class="badge muted">armazenamento local — apenas didático</span>
+        </div>
+
+        <!-- [CORREÇÃO 15] Aviso sobre limitação dos logs no front-end.
+             Logs em localStorage podem ser manipulados pelo próprio usuário.
+             O sistema informa essa limitação, alinhando com os conceitos de
+             rastreabilidade e integridade discutidos em aula (Marco Civil).
+             Conceito: rastreabilidade, integridade, limitações do front-end. -->
+        <div class="notice notice-warning">
+          <strong>⚠️ Limitação:</strong> estes logs estão armazenados no navegador
+          (localStorage) e não possuem proteção contra alteração. Em um sistema real,
+          os logs seriam gravados em servidor protegido, conforme exigido pelo
+          Marco Civil da Internet.
         </div>
 
         <div id="auditLog" class="log-list"></div>
       </section>
+
     </section>
   </main>
 
   <footer class="footer">
     <p>
-      Protótipo estático para atividade prática. Publicável em GitHub Pages.
+      Protótipo didático — Segurança da Informação — Católica SC.
+      Não insira dados reais. Publicado via GitHub Pages apenas para fins acadêmicos.
     </p>
   </footer>
 
